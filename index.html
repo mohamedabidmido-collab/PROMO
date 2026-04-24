@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM — Promotion de la Santé | ECN Mode Major</title>
+<style>
+  :root {
+    --bg: #0c0e13;
+    --surface: #13161f;
+    --surface2: #1a1e2e;
+    --surface3: #222840;
+    --border: #2a3050;
+    --accent: #5b8df5;
+    --gold: #f0c060;
+    --green: #4caf82;
+    --red: #e05555;
+    --yellow: #e8c44a;
+    --text: #e5e8f5;
+    --muted: #6b7599;
+    --radius: 12px;
+    --r-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 15px; line-height: 1.65; }
+
+  /* ── HEADER ── */
+  .hdr {
+    background: linear-gradient(135deg, #0e1220 0%, #141c38 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 200;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .hdr-title { font-size: 1.1rem; font-weight: 700; color: var(--gold); }
+  .hdr-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .hdr-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .score-box { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 8px 16px; text-align: center; }
+  .score-box .val { font-size: 1.3rem; font-weight: 800; color: var(--gold); }
+  .score-box .lbl { font-size: 0.68rem; color: var(--muted); }
+  .timer-box { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 8px 16px; text-align: center; }
+  .timer-box .val { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
+  .timer-box .lbl { font-size: 0.68rem; color: var(--muted); }
+  .timer-box.danger .val { color: var(--red); animation: blink 0.8s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* ── LANDING ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 32px 20px 60px; }
+
+  .landing { text-align: center; padding: 40px 0; }
+  .landing h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -0.03em; color: var(--text); margin-bottom: 10px; }
+  .landing h1 em { color: var(--gold); font-style: normal; }
+  .landing p { color: var(--muted); font-size: 0.95rem; max-width: 560px; margin: 0 auto 32px; }
+
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 580px; margin: 0 auto 24px; }
+  .mode-card {
+    background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 24px 20px; cursor: pointer; transition: all .2s; text-align: left;
+  }
+  .mode-card:hover { border-color: var(--accent); background: var(--surface2); transform: translateY(-3px); }
+  .mode-card.selected { border-color: var(--accent); background: rgba(91,141,245,.12); }
+  .mode-card .icon { font-size: 2rem; margin-bottom: 10px; }
+  .mode-card .name { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .mode-card .desc { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
+  .synth-card {
+    background: var(--surface); border-left: 3px solid var(--yellow); border-radius: var(--radius);
+    padding: 20px 24px; margin-bottom: 24px; text-align: left;
+  }
+  .synth-card h3 { color: var(--yellow); font-size: 0.82rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 12px; }
+  .synth-card ul { list-style: none; }
+  .synth-card ul li { padding: 4px 0; font-size: 0.88rem; color: #c8d0ee; }
+  .synth-card ul li::before { content: '⚡ '; color: var(--yellow); }
+
+  .stats-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
+  .stat-pill { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 6px 16px; font-size: 0.82rem; color: var(--muted); }
+  .stat-pill span { color: var(--text); font-weight: 700; }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 28px; border: none; border-radius: var(--r-sm); font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all .2s; font-family: inherit; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #7aa5fa; transform: translateY(-1px); }
+  .btn-ghost { background: var(--surface2); border: 1.5px solid var(--border); color: var(--text); }
+  .btn-ghost:hover { border-color: var(--accent); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-green:hover { background: #5dc495; }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none !important; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px; margin-bottom: 28px; }
+  .tab { flex: 1; padding: 9px 16px; border: none; border-radius: var(--r-sm); background: none; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--muted); transition: all .2s; font-family: inherit; }
+  .tab.active { background: var(--accent); color: #fff; }
+  .tab .count { font-size: 0.72rem; opacity: .75; margin-left: 4px; }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px 26px; margin-bottom: 16px; transition: border-color .2s;
+  }
+  .q-card.revealed.has-error { border-color: rgba(224,85,85,.4); background: rgba(224,85,85,.04); }
+  .q-card.revealed.all-correct { border-color: rgba(76,175,130,.4); background: rgba(76,175,130,.04); }
+
+  .q-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .q-num { font-size: 0.7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+  .tag { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+  .tag-piege { background: rgba(240,192,96,.18); color: var(--gold); border: 1px solid rgba(240,192,96,.3); }
+  .tag-ecn { background: rgba(91,141,245,.18); color: var(--accent); border: 1px solid rgba(91,141,245,.3); }
+  .tag-chiffre { background: rgba(76,175,130,.18); color: var(--green); border: 1px solid rgba(76,175,130,.3); }
+  .tag-qroc { background: rgba(232,196,74,.18); color: var(--yellow); border: 1px solid rgba(232,196,74,.3); }
+
+  .q-text { font-size: 0.98rem; font-weight: 600; color: var(--text); margin-bottom: 18px; line-height: 1.6; }
+  .q-text strong { color: var(--gold); }
+
+  /* Options */
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 16px; background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: var(--r-sm); cursor: pointer; transition: all .15s; font-size: 0.9rem; line-height: 1.5;
+  }
+  .opt:hover:not(.disabled) { border-color: var(--accent); background: rgba(91,141,245,.08); }
+  .opt-check {
+    width: 20px; height: 20px; border-radius: 4px; border: 2px solid var(--border);
+    background: var(--surface2); flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 900; transition: all .15s;
+  }
+  .opt.checked .opt-check { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .opt.checked { border-color: var(--accent); background: rgba(91,141,245,.1); }
+  .opt.disabled { cursor: default; pointer-events: none; }
+  /* Revealed states */
+  .opt.rev-correct { border-color: var(--green) !important; background: rgba(76,175,130,.12) !important; }
+  .opt.rev-correct .opt-check { border-color: var(--green); background: var(--green); color: #fff; }
+  .opt.rev-wrong { border-color: var(--red) !important; background: rgba(224,85,85,.1) !important; }
+  .opt.rev-wrong .opt-check { border-color: var(--red); background: var(--red); color: #fff; }
+  .opt.rev-missed { border-color: var(--yellow) !important; background: rgba(232,196,74,.08) !important; }
+  .opt.rev-missed .opt-check { border-color: var(--yellow); background: var(--yellow); color: #000; }
+  .opt.rev-neutral { opacity: .5; }
+
+  /* Correction block */
+  .correction {
+    display: none; margin-top: 16px; border-radius: var(--r-sm);
+    padding: 16px 18px; font-size: 0.86rem; line-height: 1.7;
+  }
+  .correction.show { display: block; animation: fadeUp .25s ease; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:none} }
+  .corr-header { font-size: 0.72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; }
+  .corr-correct { background: rgba(76,175,130,.1); border-left: 3px solid var(--green); }
+  .corr-correct .corr-header { color: var(--green); }
+  .corr-partial { background: rgba(232,196,74,.1); border-left: 3px solid var(--yellow); }
+  .corr-partial .corr-header { color: var(--yellow); }
+  .corr-wrong { background: rgba(224,85,85,.1); border-left: 3px solid var(--red); }
+  .corr-wrong .corr-header { color: var(--red); }
+  .key { font-weight: 700; color: var(--gold); }
+  .piege { font-weight: 700; color: var(--red); }
+  .ecn { font-weight: 700; color: var(--accent); }
+
+  /* QROC */
+  .qroc-area { display: flex; flex-direction: column; gap: 10px; }
+  .qroc-input {
+    width: 100%; padding: 12px 16px; background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: var(--r-sm); color: var(--text); font-family: inherit; font-size: 0.9rem;
+    resize: vertical; min-height: 80px; transition: border-color .2s;
+  }
+  .qroc-input:focus { outline: none; border-color: var(--accent); }
+  .qroc-input.disabled { pointer-events: none; opacity: .7; }
+  .keywords { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .kw { padding: 3px 10px; border-radius: 4px; font-size: 0.78rem; font-weight: 600; }
+  .kw-found { background: rgba(76,175,130,.2); color: var(--green); border: 1px solid var(--green); }
+  .kw-missing { background: rgba(224,85,85,.15); color: var(--red); border: 1px solid var(--red); }
+
+  /* Actions row */
+  .q-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+  /* Progress */
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 20px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); border-radius: 2px; transition: width .4s; }
+
+  /* Result panel */
+  .result-panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 32px; text-align: center; margin-bottom: 28px; display: none;
+  }
+  .result-panel.show { display: block; animation: fadeUp .3s ease; }
+  .result-grade { font-size: 3rem; margin-bottom: 8px; }
+  .result-score { font-size: 2.2rem; font-weight: 800; color: var(--gold); margin-bottom: 4px; }
+  .result-detail { color: var(--muted); font-size: 0.88rem; margin-bottom: 24px; }
+  .result-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; max-width: 420px; margin: 0 auto 24px; }
+  .rg-cell { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 12px; }
+  .rg-cell .val { font-size: 1.4rem; font-weight: 800; }
+  .rg-cell .lbl { font-size: 0.72rem; color: var(--muted); }
+  .val-green { color: var(--green); }
+  .val-red { color: var(--red); }
+  .val-yellow { color: var(--yellow); }
+
+  /* Nav */
+  .nav-row { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; flex-wrap: wrap; gap: 12px; }
+
+  /* Separator */
+  .section-sep { height: 1px; background: var(--border); margin: 28px 0; }
+
+  /* Responsive */
+  @media(max-width:600px) {
+    .mode-grid { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: repeat(2,1fr); }
+    .hdr { padding: 14px 16px; }
+    .container { padding: 20px 14px 50px; }
+    .q-card { padding: 18px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div>
+    <div class="hdr-title">🎓 Promotion de la Santé — ECN Mode Major</div>
+    <div class="hdr-sub">50 QCM · 5 QROC · Système de score ECN</div>
+  </div>
+  <div class="hdr-right">
+    <div class="score-box"><div class="val" id="hdrScore">—</div><div class="lbl">Score ECN</div></div>
+    <div class="timer-box" id="timerBox" style="display:none"><div class="val" id="timerVal">10:00</div><div class="lbl">⏱ Examen</div></div>
+  </div>
+</header>
+
+<div class="container">
+
+<!-- LANDING -->
+<div id="landingView">
+  <div class="landing">
+    <h1>QCM <em>Promotion de la Santé</em><br>ECN Mode Major</h1>
+    <p>50 QCM piégeux · 5 QROC · Fidèles au cours des Pr. Ketata & Jdidi · Score ECN (+1/−1)</p>
+  </div>
+
+  <div class="synth-card">
+    <h3>⚡ Synthèse pédagogique — Points ECN critiques</h3>
+    <ul>
+      <li>Santé OMS 1946 ≠ absence de maladie → bien-être complet physique, mental, social</li>
+      <li>Lalonde : Habitudes de vie = déterminant N°1 (pas biologie humaine)</li>
+      <li>Biologie humaine = NON modifiable +++ (piège inversé fréquent)</li>
+      <li>Ottawa 1986 = 5 stratégies : Politique, Milieux, Communauté, Aptitudes (EPLS), Réorientation</li>
+      <li>One Health : 60% maladies émergentes d'origine animale · 37 milliards USD/an d'économies</li>
+      <li>ODD 3 = objectif santé direct (couverture sanitaire universelle = cible 3.8)</li>
+      <li>ETP ≠ simple information médicale → approche centrée sur la PERSONNE</li>
+      <li>Inactivité physique &gt; tabac : 5,3M vs 5,1M décès/an · +1 MET = −12% mortalité</li>
+      <li>PNSM Tunisie créé 1990 · 6 axes stratégiques · sectorisation 1999 (14 secteurs)</li>
+      <li>RAM = "pandémie silencieuse" · One Health ≠ médecine vétérinaire seule</li>
+    </ul>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-pill"><span>50</span> QCM</div>
+    <div class="stat-pill"><span>5</span> QROC</div>
+    <div class="stat-pill"><span>+1</span> / réponse correcte</div>
+    <div class="stat-pill"><span>−1</span> / réponse fausse</div>
+    <div class="stat-pill">⏱ <span>10 min</span> mode examen</div>
+  </div>
+
+  <div class="mode-grid">
+    <div class="mode-card selected" id="modeEntrainement" onclick="selectMode('entrainement')">
+      <div class="icon">🏋️</div>
+      <div class="name">Mode Entraînement</div>
+      <div class="desc">Correction immédiate après chaque question. Idéal pour apprendre et comprendre les pièges.</div>
+    </div>
+    <div class="mode-card" id="modeExamen" onclick="selectMode('examen')">
+      <div class="icon">📝</div>
+      <div class="name">Mode Examen</div>
+      <div class="desc">Minuterie 10 min. Correction à la fin uniquement. Simule les conditions réelles ECN.</div>
+    </div>
+  </div>
+
+  <div style="text-align:center; margin-top:8px;">
+    <button class="btn btn-primary" onclick="startApp()">🚀 Démarrer la session</button>
+  </div>
+</div>
+
+<!-- QUIZ VIEW -->
+<div id="quizView" style="display:none">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+  <div class="tabs">
+    <button class="tab active" id="tabQCM" onclick="switchTab('qcm')">QCM <span class="count" id="cntQcm">50</span></button>
+    <button class="tab" id="tabQROC" onclick="switchTab('qroc')">QROC <span class="count" id="cntQroc">5</span></button>
+  </div>
+
+  <div class="result-panel" id="resultPanel"></div>
+
+  <div id="qcmContainer"></div>
+  <div id="qrocContainer" style="display:none"></div>
+
+  <div class="nav-row">
+    <button class="btn btn-ghost" onclick="goHome()">← Recommencer</button>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" id="btnSubmitAll" onclick="submitAll()" style="display:none">Terminer & Corriger</button>
+      <button class="btn btn-ghost" id="btnShowAll" onclick="revealAll()" style="display:none">Tout révéler</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DATA — 50 QCM + 5 QROC
+// ═══════════════════════════════════════════════════════════════
+
+const QCM = [
+// ── BLOC 1 : CONCEPTS & DÉTERMINANTS (Q1-10) ──
+{
+  n:1, tags:['piege'],
+  q:"Selon la définition de l'OMS (1946), la santé est :",
+  opts:[
+    {l:"A", t:"Un état de complet bien-être physique, mental et social", v:true},
+    {l:"B", t:"L'absence de maladie ou d'infirmité", v:false},
+    {l:"C", t:"La capacité de l'individu à accomplir ses rôles sociaux acceptables", v:false},
+    {l:"D", t:"Un état non lié à l'absence de maladie ou d'infirmité", v:true},
+    {l:"E", t:"Une harmonie dynamique entre l'homme et son milieu", v:false},
+  ],
+  corr:"<span class='key'>A et D sont vraies.</span> OMS 1946 : bien-être complet physique, mental, social ET <span class='piege'>≠ simple absence de maladie/infirmité</span>. <strong>B est fausse</strong> : c'est la négation exacte de la définition. C = définition de la loi Québec. E = rapport français 1982."
+},
+{
+  n:2, tags:['piege'],
+  q:"Selon le modèle de Lalonde, quel déterminant de la santé est <u>non modifiable</u> en général ?",
+  opts:[
+    {l:"A", t:"L'environnement social", v:false},
+    {l:"B", t:"Les habitudes de vie (tabac, sédentarité)", v:false},
+    {l:"C", t:"La biologie humaine (génétique, âge, sexe)", v:true},
+    {l:"D", t:"L'organisation des soins de santé", v:false},
+    {l:"E", t:"L'environnement physique (air, eau)", v:false},
+  ],
+  corr:"<span class='key'>C uniquement.</span> <span class='piege'>PIÈGE CLASSIQUE</span> : c'est la BIOLOGIE HUMAINE (génétique, âge, origine ethnique) qui est NON modifiable. Les habitudes de vie = modifiable +++. L'environnement = partiellement modifiable. Organisation des soins = modifiable (politique)."
+},
+{
+  n:3, tags:['ecn'],
+  q:"Selon Lalonde, l'ordre d'impact décroissant des déterminants de la santé est :",
+  opts:[
+    {l:"A", t:"Biologie humaine > Environnement > Habitudes de vie > Organisation des soins", v:false},
+    {l:"B", t:"Habitudes de vie > Environnement > Biologie humaine > Organisation des soins", v:true},
+    {l:"C", t:"Organisation des soins > Habitudes de vie > Environnement > Biologie humaine", v:false},
+    {l:"D", t:"Environnement > Habitudes de vie > Organisation des soins > Biologie humaine", v:false},
+    {l:"E", t:"L'impact du système de soins est limité comparé aux autres déterminants", v:true},
+  ],
+  corr:"<span class='key'>B et E sont vraies.</span> Ordre Lalonde : <strong>Habitudes de vie N°1 +++</strong> > Environnement > Biologie humaine > Organisation des soins (impact le plus LIMITÉ). <span class='piege'>Piège</span> : on pense souvent que le système de soins est le plus important alors que c'est le MOINS impactant."
+},
+{
+  n:4, tags:['chiffre','piege'],
+  q:"Le rapport de Lalonde a été publié :",
+  opts:[
+    {l:"A", t:"En 1986 au Canada", v:false},
+    {l:"B", t:"En 1974 au Canada", v:true},
+    {l:"C", t:"En 1991 (modèle Dahlgren-Whitehead)", v:false},
+    {l:"D", t:"Il a introduit le concept des 4 déterminants de la santé", v:true},
+    {l:"E", t:"Il a identifié pour la première fois les déterminants sociaux officiels de l'OMS", v:false},
+  ],
+  corr:"<span class='key'>B et D sont vraies.</span> <span class='piege'>Chronologie à retenir</span> : Lalonde (Canada) = 1974. Dahlgren-Whitehead = 1991 (modèle arc-en-ciel). Charte Ottawa = 1986. CDSS OMS (déterminants sociaux officiels) = 2008. Rapport Rochon = 1984."
+},
+{
+  n:5, tags:['piege'],
+  q:"Concernant les déterminants de la santé selon l'OMS 1999 :",
+  opts:[
+    {l:"A", t:"Ce sont toujours des causes directes de maladies", v:false},
+    {l:"B", t:"La pauvreté est une cause systématique du mauvais état de santé", v:true},
+    {l:"C", t:"D'autres déterminants peuvent atténuer l'effet de la pauvreté sur la santé", v:true},
+    {l:"D", t:"Ils incluent facteurs personnels, sociaux, économiques et environnementaux", v:true},
+    {l:"E", t:"L'action sur le système de soins seul est suffisante pour améliorer la santé", v:false},
+  ],
+  corr:"<span class='key'>B, C et D sont vraies.</span> <span class='piege'>PIÈGE A</span> : les déterminants ne sont PAS toujours des causes directes. <span class='piege'>PIÈGE E</span> : l'action sur le SS seul est INSUFFISANTE (principe fondamental). La pauvreté = cause systématique mais d'autres déterminants peuvent atténuer ou amplifier cet effet."
+},
+{
+  n:6, tags:['ecn'],
+  q:"La responsabilité de la promotion de la santé est :",
+  opts:[
+    {l:"A", t:"Uniquement du ressort du Ministère de la Santé", v:false},
+    {l:"B", t:"Partagée entre administrateurs, gestionnaires et professionnels de l'éducation", v:true},
+    {l:"C", t:"Partagée avec les secteurs de l'emploi, de l'alimentation et du logement", v:true},
+    {l:"D", t:"Du ressort des citoyens eux-mêmes", v:true},
+    {l:"E", t:"Du ressort exclusif des professionnels de santé", v:false},
+  ],
+  corr:"<span class='key'>B, C et D sont vraies.</span> La promotion de la santé = responsabilité MULTIDIMENSIONNELLE et PARTAGÉE. <span class='piege'>Pièges A et E</span> : le Ministère de la Santé SEUL ou les professionnels SEULS = insuffisants. Tous les secteurs sont impliqués."
+},
+{
+  n:7, tags:['piege'],
+  q:"La dimension « ressource » de la santé signifie :",
+  opts:[
+    {l:"A", t:"La santé est une ressource économique pour le système de soins", v:false},
+    {l:"B", t:"La santé est un moyen de la vie quotidienne et non un but en soi", v:true},
+    {l:"C", t:"La santé est une finalité à atteindre pour chaque individu", v:false},
+    {l:"D", t:"La santé permet à l'individu d'avoir un équilibre avec son milieu", v:false},
+    {l:"E", t:"La santé est une ressource pour accomplir ses activités quotidiennes", v:true},
+  ],
+  corr:"<span class='key'>B et E sont vraies.</span> La dimension « ressource » de la santé = moyen de la vie quotidienne et non un but. <span class='piege'>Piège C</span> : présenter la santé comme une finalité = vision dépassée (ancien modèle). La vision moderne = santé comme ressource pour vivre."
+},
+{
+  n:8, tags:['ecn','piege'],
+  q:"Le modèle arc-en-ciel de Dahlgren-Whitehead (1991) représente :",
+  opts:[
+    {l:"A", t:"Les déterminants de la santé en couches concentriques", v:true},
+    {l:"B", t:"Les 5 stratégies de la Charte d'Ottawa", v:false},
+    {l:"C", t:"Une approche multifactorielle de la causalité en santé", v:true},
+    {l:"D", t:"La stratégie One Health à trois secteurs", v:false},
+    {l:"E", t:"Il s'agit d'un rapport canadien de 1984", v:false},
+  ],
+  corr:"<span class='key'>A et C sont vraies.</span> <span class='piege'>Chronologie</span> : Dahlgren-Whitehead 1991 (arc-en-ciel, couches de déterminants). Rapport Rochon 1984 (Canada, causalité multifactorielle). Lalonde 1974 (4 déterminants). Ces modèles sont différents et doivent être distingués."
+},
+{
+  n:9, tags:['piege'],
+  q:"Parmi les dimensions de la santé suivantes, lesquelles sont reconnues :",
+  opts:[
+    {l:"A", t:"Dimension physique (corps, organes, biologie)", v:true},
+    {l:"B", t:"Dimension économique (revenus, niveau de vie)", v:false},
+    {l:"C", t:"Dimension mentale (bien-être psychologique)", v:true},
+    {l:"D", t:"Dimension adaptative (équilibre homme-milieu)", v:true},
+    {l:"E", t:"Dimension sociale (relations, environnement social)", v:true},
+  ],
+  corr:"<span class='key'>A, C, D et E sont vraies.</span> Les 5 dimensions reconnues : physique, mentale, sociale, adaptative (équilibre homme↔milieu) et ressource (moyen de la vie). <span class='piege'>Piège B</span> : la dimension économique en tant que telle n'est pas une dimension de la santé mais un DÉTERMINANT."
+},
+{
+  n:10, tags:['ecn'],
+  q:"Selon le rapport Rochon (Canada, 1984) :",
+  opts:[
+    {l:"A", t:"La causalité en santé est multifactorielle", v:true},
+    {l:"B", t:"Des disciplines non médicales (sociologie, économie) contribuent à la santé", v:true},
+    {l:"C", t:"Il a officialisé les déterminants sociaux de la santé au niveau de l'OMS", v:false},
+    {l:"D", t:"Il a introduit les 4 grands déterminants de la santé de Lalonde", v:false},
+    {l:"E", t:"Il a renforcé la vision biomédicale centrée sur la maladie", v:false},
+  ],
+  corr:"<span class='key'>A et B sont vraies.</span> Rapport Rochon 1984 = causalité multifactorielle + disciplines non médicales (socio, éco). <span class='piege'>Piège C</span> : officialisation déterminants sociaux OMS = CDSS 2008. <span class='piege'>Piège D</span> : 4 déterminants = Lalonde 1974."
+},
+
+// ── BLOC 2 : CHARTE D'OTTAWA (Q11-22) ──
+{
+  n:11, tags:['ecn'],
+  q:"La Charte d'Ottawa a été adoptée lors de :",
+  opts:[
+    {l:"A", t:"La 1ère Conférence internationale de promotion de la santé (1986)", v:true},
+    {l:"B", t:"La conférence de Shanghai (2016)", v:false},
+    {l:"C", t:"Elle est sous l'égide de l'OMS", v:true},
+    {l:"D", t:"Elle a eu lieu à Ottawa, Canada", v:true},
+    {l:"E", t:"Il s'agit du 2ème texte fondamental en promotion de la santé", v:false},
+  ],
+  corr:"<span class='key'>A, C et D sont vraies.</span> Charte Ottawa = 1ère Conférence internationale promotion santé, novembre 1986, sous égide OMS. <span class='piege'>Piège E</span> : c'est le 1er texte fondamental (pas le 2ème). Shanghai 2016 = 9ème conférence (30ème anniversaire Ottawa)."
+},
+{
+  n:12, tags:['piege'],
+  q:"Selon la définition de l'OMS 1998, la promotion de la santé est :",
+  opts:[
+    {l:"A", t:"Un processus social et politique GLOBAL", v:true},
+    {l:"B", t:"Un processus centré uniquement sur les comportements individuels", v:false},
+    {l:"C", t:"Un processus visant à renforcer les aptitudes et capacités des individus", v:true},
+    {l:"D", t:"Elle inclut le changement de situation sociale, environnementale et économique", v:true},
+    {l:"E", t:"La participation de la population est ESSENTIELLE", v:true},
+  ],
+  corr:"<span class='key'>A, C, D et E sont vraies.</span> <span class='piege'>Piège B</span> : la promotion de la santé n'est PAS centrée UNIQUEMENT sur les comportements individuels. Elle est GLOBALE et multisectorielle. La participation de la population est ESSENTIELLE selon OMS 1998."
+},
+{
+  n:13, tags:['ecn','piege'],
+  q:"Les 5 stratégies de la Charte d'Ottawa dans le bon ordre sont :",
+  opts:[
+    {l:"A", t:"① Politique publique saine ② Milieux favorables ③ Action communautaire ④ Aptitudes individuelles ⑤ Réorientation services santé", v:true},
+    {l:"B", t:"L'éducation pour la santé (EPLS) correspond à la stratégie N°4 (aptitudes individuelles)", v:true},
+    {l:"C", t:"La réorientation des services de santé = suppression du curatif au profit du préventif", v:false},
+    {l:"D", t:"L'action communautaire vise à renforcer uniquement les initiatives individuelles", v:false},
+    {l:"E", t:"La stratégie des milieux favorables concerne l'environnement physique et social", v:true},
+  ],
+  corr:"<span class='key'>A, B et E sont vraies.</span> <span class='piege'>PIÈGE C</span> : réorientation ≠ suppression du curatif → COMPLÉMENTARITÉ. <span class='piege'>PIÈGE D</span> : l'action communautaire vise des solutions COLLECTIVES et solidaires, pas uniquement individuelles. L'EPLS = axe 4 = aptitudes individuelles."
+},
+{
+  n:14, tags:['piege'],
+  q:"La promotion de la santé et la prévention sont :",
+  opts:[
+    {l:"A", t:"Deux termes synonymes et interchangeables", v:false},
+    {l:"B", t:"La promotion de la santé est plus large et inclut l'empowerment", v:true},
+    {l:"C", t:"La prévention est un sous-ensemble de la promotion de la santé", v:false},
+    {l:"D", t:"La promotion de la santé agit sur les déterminants sociaux, env. et économiques", v:true},
+    {l:"E", t:"La prévention est centrée sur la réduction des facteurs de risque de maladies", v:true},
+  ],
+  corr:"<span class='key'>B, D et E sont vraies.</span> <span class='piege'>Piège A</span> : promotion ≠ prévention. La promotion est plus LARGE : inclut l'empowerment, agit sur les déterminants. La prévention est centrée sur la réduction des facteurs de risque spécifiques. Ce sont des concepts complémentaires mais distincts."
+},
+{
+  n:15, tags:['ecn'],
+  q:"Le 'Médecin 7 Étoiles' selon l'OMS inclut les rôles suivants :",
+  opts:[
+    {l:"A", t:"Expert (soins de qualité conformes aux standards)", v:true},
+    {l:"B", t:"Communicateur (relation médecin-patient centrale)", v:true},
+    {l:"C", t:"Législateur (élaboration des lois de santé publique)", v:false},
+    {l:"D", t:"Érudit (auto-apprentissage permanent)", v:true},
+    {l:"E", t:"Défenseur (respect des valeurs éthiques)", v:true},
+  ],
+  corr:"<span class='key'>A, B, D et E sont vraies.</span> Les 7 rôles OMS : Expert, Communicateur, Collaborateur, Manager (gestionnaire), Érudit, Défenseur (éthique), Leader. <span class='piege'>Piège C</span> : Législateur N'EST PAS l'un des 7 rôles. Le médecin n'est pas législateur mais peut être plaideur (défenseur)."
+},
+{
+  n:16, tags:['piege'],
+  q:"L'EPLS (Éducation Pour la Santé) correspond dans la Charte d'Ottawa à :",
+  opts:[
+    {l:"A", t:"La stratégie de création de milieux favorables", v:false},
+    {l:"B", t:"La stratégie d'acquisition d'aptitudes individuelles (N°4)", v:true},
+    {l:"C", t:"Un processus d'apprentissage (pas une simple transmission d'information)", v:true},
+    {l:"D", t:"Elle intervient dans tous les 5 axes de la Charte d'Ottawa", v:true},
+    {l:"E", t:"Elle vise uniquement à informer les individus sur les risques de santé", v:false},
+  ],
+  corr:"<span class='key'>B, C et D sont vraies.</span> L'EPLS = processus d'apprentissage ≠ simple transmission d'info. Elle est levier TRANSVERSAL présente dans les 5 axes. <span class='piege'>PIÈGE E</span> : l'EPLS vise l'autonomisation (empowerment), pas seulement l'information. Objectif = autonomisation."
+},
+{
+  n:17, tags:['ecn'],
+  q:"La stratégie 'Action communautaire' de la Charte d'Ottawa vise :",
+  opts:[
+    {l:"A", t:"Un contrôle accru sur les déterminants de la santé", v:true},
+    {l:"B", t:"Des solutions collectives et solidaires à des problèmes sociaux", v:true},
+    {l:"C", t:"Des initiatives de personnes ou d'organismes communautaires", v:true},
+    {l:"D", t:"La population est acteur PASSIF des décisions de santé", v:false},
+    {l:"E", t:"Elle développe l'autonomie et favorise la participation décisionnelle", v:true},
+  ],
+  corr:"<span class='key'>A, B, C et E sont vraies.</span> <span class='piege'>PIÈGE D</span> : la population est acteur ACTIF (jamais passif) dans l'action communautaire. C'est un principe fondamental. L'action communautaire = développer autonomie + participation + soutenir initiatives locales."
+},
+{
+  n:18, tags:['piege'],
+  q:"Les politiques publiques saines selon la Charte d'Ottawa :",
+  opts:[
+    {l:"A", t:"Relèvent uniquement du Ministère de la Santé", v:false},
+    {l:"B", t:"Nécessitent une approche collaborative MULTISECTORIELLE", v:true},
+    {l:"C", t:"Incluent des décisions des Ministères de l'Éducation et de l'Agriculture", v:true},
+    {l:"D", t:"L'interdiction de fumer dans les lieux publics en est un exemple", v:true},
+    {l:"E", t:"La responsabilité est partagée entre les décideurs politiques", v:true},
+  ],
+  corr:"<span class='key'>B, C, D et E sont vraies.</span> <span class='piege'>Piège A</span> : les politiques saines ≠ uniquement Ministère de la Santé. Multisectorielle = Éducation, Agriculture, Équipement, Formation/Emploi, etc. Exemples : interdiction tabac, taxation boissons sucrées, réglementation sécurité routière."
+},
+{
+  n:19, tags:['ecn'],
+  q:"La conférence de Shanghai (2016) porte sur :",
+  opts:[
+    {l:"A", t:"La 9ème Conférence mondiale de promotion de la santé", v:true},
+    {l:"B", t:"Le 30ème anniversaire de la Charte d'Ottawa", v:true},
+    {l:"C", t:"Le lien entre promotion de la santé et ODD", v:true},
+    {l:"D", t:"La 1ère mise en œuvre des Objectifs de Développement Durable", v:true},
+    {l:"E", t:"La création de la Charte d'Ottawa", v:false},
+  ],
+  corr:"<span class='key'>A, B, C et D sont vraies.</span> Shanghai 2016 = 9ème conférence mondiale + 30ème anniversaire Ottawa + 1ère année ODD + lien promotion santé ↔ ODD. <span class='piege'>Piège E</span> : Ottawa = 1986 (1ère conférence), Shanghai = 2016 (9ème). Ne pas confondre."
+},
+{
+  n:20, tags:['piege'],
+  q:"Dans la stratégie 'Milieux favorables', lesquelles des actions suivantes sont correctes :",
+  opts:[
+    {l:"A", t:"La création d'espaces verts et de pistes cyclables", v:true},
+    {l:"B", t:"L'aménagement du territoire relève uniquement du Ministère de la Santé", v:false},
+    {l:"C", t:"Inclut la protection de la vie intra-utérine (éviter tabac/alcool)", v:true},
+    {l:"D", t:"L'accessibilité des personnes handicapées fait partie de cet axe", v:true},
+    {l:"E", t:"La sécurisation du milieu de travail est incluse", v:true},
+  ],
+  corr:"<span class='key'>A, C, D et E sont vraies.</span> <span class='piege'>Piège B</span> : l'aménagement du territoire relève de l'urbanisme/équipement, PAS du Ministère de la Santé seul. Les 6 actions : aménagement territoire, alimentation saine, vie intra-utérine, environnement éducatif, accessibilité handicap, travail sécurisé."
+},
+{
+  n:21, tags:['ecn'],
+  q:"Le processus de changement de comportement dans l'EPLS comprend 3 étapes :",
+  opts:[
+    {l:"A", t:"Faire prendre conscience du lien comportement-santé", v:true},
+    {l:"B", t:"Menacer le patient des conséquences pour le motiver", v:false},
+    {l:"C", t:"Motiver à modifier les comportements", v:true},
+    {l:"D", t:"Développer capacités mentales, physiques et compétences sociales", v:true},
+    {l:"E", t:"Renforcer le réseau de soutien social", v:true},
+  ],
+  corr:"<span class='key'>A, C, D et E sont vraies.</span> <span class='piege'>PIÈGE B</span> : menacer ≠ motiver. L'ETP/EPLS ne fonctionne pas par la menace. Les 3 étapes : ① conscience lien comportement/santé ② motivation au changement ③ développer capacités + réseau soutien social."
+},
+{
+  n:22, tags:['piege'],
+  q:"Concernant l'axe 'Réorientation des services de santé' :",
+  opts:[
+    {l:"A", t:"Il vise à supprimer le curatif au profit du préventif", v:false},
+    {l:"B", t:"Il implique une complémentarité curatif-préventif-promotionnel", v:true},
+    {l:"C", t:"La formation des professionnels à la prévention est requise", v:true},
+    {l:"D", t:"L'approche centrée sur le patient est nécessaire", v:true},
+    {l:"E", t:"L'éducation thérapeutique du patient en est une application concrète", v:true},
+  ],
+  corr:"<span class='key'>B, C, D et E sont vraies.</span> <span class='piege'>PIÈGE A CLASSIQUE ECN</span> : réorientation ≠ supprimer le curatif → COMPLÉMENTARITÉ. Passage du modèle curatif → préventif/promotionnel. Exemples : consultations intégrant conseils hygiéno-diététiques, ETP maladies chroniques."
+},
+
+// ── BLOC 3 : ENVIRONNEMENT & SANTÉ (Q23-28) ──
+{
+  n:23, tags:['chiffre','piege'],
+  q:"Concernant les chiffres clés de la santé environnementale selon l'OMS :",
+  opts:[
+    {l:"A", t:"25% de toutes les maladies évitables sont liées à l'environnement", v:true},
+    {l:"B", t:"23% de la mortalité mondiale est liée à l'environnement", v:true},
+    {l:"C", t:"12,6 millions de décès par an sont liés à l'environnement", v:true},
+    {l:"D", t:"50% des maladies infectieuses émergentes sont d'origine animale", v:false},
+    {l:"E", t:"Plus de 30 nouveaux pathogènes humains ont émergé en 30 ans", v:true},
+  ],
+  corr:"<span class='key'>A, B, C et E sont vraies.</span> <span class='piege'>PIÈGE D</span> : c'est 60% (pas 50%) des maladies infectieuses émergentes d'origine animale. Et parmi les 30+ nouveaux pathogènes humains, 75% sont d'origine animale. Ces chiffres sont fréquemment piégés à l'ECN."
+},
+{
+  n:24, tags:['piege'],
+  q:"La destruction de la couche d'ozone par les CFC entraîne :",
+  opts:[
+    {l:"A", t:"Une extension du paludisme par les moustiques", v:false},
+    {l:"B", t:"Une augmentation des cancers cutanés", v:true},
+    {l:"C", t:"Des cataractes oculaires", v:true},
+    {l:"D", t:"Une diminution de l'immunité", v:true},
+    {l:"E", t:"Des infections respiratoires aiguës", v:false},
+  ],
+  corr:"<span class='key'>B, C et D sont vraies.</span> Destruction ozone (CFC) → cancers cutanés + cataractes + ↓ immunité + coups de soleil. <span class='piege'>Piège A</span> : l'extension du paludisme = réchauffement climatique (CO2), pas la destruction de l'ozone. <span class='piege'>Piège E</span> : infections respiratoires = pollution de l'air."
+},
+{
+  n:25, tags:['chiffre','piege'],
+  q:"La population la plus vulnérable aux effets de l'environnement sur la santé est :",
+  opts:[
+    {l:"A", t:"Les adultes de 40 à 60 ans (travailleurs exposés)", v:false},
+    {l:"B", t:"Les enfants de 1 mois à 5 ans", v:true},
+    {l:"C", t:"Les femmes enceintes exposées au tabagisme passif", v:true},
+    {l:"D", t:"Les personnes âgées de plus de 75 ans", v:false},
+    {l:"E", t:"Les travailleurs exposés à des risques professionnels", v:true},
+  ],
+  corr:"<span class='key'>B, C et E sont vraies.</span> Population prioritaire = <span class='key'>enfants 1 mois – 5 ans +++</span> (diarrhée, paludisme, pneumonie). Femmes enceintes (tabagisme passif → risque fœtal). Travailleurs (maladies professionnelles). <span class='piege'>Pièges A et D</span> : pas les tranches les plus citées dans le cours."
+},
+{
+  n:26, tags:['ecn'],
+  q:"Parmi les déchets suivants, lequel voit sa quantité AUGMENTER constamment :",
+  opts:[
+    {l:"A", t:"Déchets agricoles", v:false},
+    {l:"B", t:"Déchets miniers", v:false},
+    {l:"C", t:"Déchets industriels", v:false},
+    {l:"D", t:"Déchets domestiques", v:true},
+    {l:"E", t:"Déchets hospitaliers", v:false},
+  ],
+  corr:"<span class='key'>D uniquement.</span> <span class='piege'>Piège ECN +++</span> : parmi tous les types de déchets, seuls les déchets DOMESTIQUES voient leur quantité augmenter constamment. C'est le seul groupe mentionné explicitement dans le cours. Les déchets agricoles > miniers > industriels > domestiques en termes de quantité globale."
+},
+{
+  n:27, tags:['piege'],
+  q:"La pollution de l'eau entraîne principalement :",
+  opts:[
+    {l:"A", t:"Des maladies diarrhéiques", v:true},
+    {l:"B", t:"Des cancers cutanés", v:false},
+    {l:"C", t:"Des coûts sociaux et économiques importants", v:true},
+    {l:"D", t:"Des asthmes et BPCO", v:false},
+    {l:"E", t:"Des maladies cardiovasculaires directes", v:false},
+  ],
+  corr:"<span class='key'>A et C sont vraies.</span> Pollution eau → maladies diarrhéiques +++ et coûts sociaux/économiques. <span class='piege'>Pièges</span> : cancers cutanés = destruction couche d'ozone. Asthme/BPCO = pollution de l'air. La contamination des sols concerne les métaux lourds (Hg, As, Pb, Cd) + bactéries pathogènes."
+},
+{
+  n:28, tags:['ecn'],
+  q:"Le réchauffement climatique (émissions CO2) entraîne sur la santé :",
+  opts:[
+    {l:"A", t:"Une extension géographique du paludisme par les vecteurs", v:true},
+    {l:"B", t:"Des désastres naturels avec impact nutritionnel", v:true},
+    {l:"C", t:"Une destruction de la couche d'ozone", v:false},
+    {l:"D", t:"Des cancers cutanés", v:false},
+    {l:"E", t:"Des infections respiratoires aiguës par la pollution atmosphérique", v:false},
+  ],
+  corr:"<span class='key'>A et B sont vraies.</span> Réchauffement climatique (CO2) → extension paludisme (moustiques) + désastres naturels + impact nutritionnel. <span class='piege'>Pièges C et D</span> : destruction ozone/cancers cutanés = CFC (chlorofluorocarbones), pas CO2. <span class='piege'>Piège E</span> : infections respiratoires = pollution de l'air (particules, CO)."
+},
+
+// ── BLOC 4 : ODD & ONE HEALTH (Q29-36) ──
+{
+  n:29, tags:['chiffre','ecn'],
+  q:"Concernant les ODD (Objectifs de Développement Durable) :",
+  opts:[
+    {l:"A", t:"Il existe 17 ODD", v:true},
+    {l:"B", t:"L'ODD 3 est l'objectif santé direct : 'Bonne santé et bien-être'", v:true},
+    {l:"C", t:"La couverture sanitaire universelle est la cible 3.8", v:true},
+    {l:"D", t:"Ils doivent être atteints d'ici 2025", v:false},
+    {l:"E", t:"Le rapport Brundtland (1987) a défini le développement durable", v:true},
+  ],
+  corr:"<span class='key'>A, B, C et E sont vraies.</span> <span class='piege'>Piège D</span> : les ODD sont à atteindre d'ici <strong>2030</strong> (pas 2025). Brundtland 1987 = définition développement durable (besoins des générations présentes sans compromettre l'avenir). 17 ODD interconnectés."
+},
+{
+  n:30, tags:['ecn'],
+  q:"La cible ODD 3.4 vise :",
+  opts:[
+    {l:"A", t:"La réduction de 1/3 de la mortalité prématurée par maladies non transmissibles", v:true},
+    {l:"B", t:"La mortalité maternelle < 70/100 000 naissances vivantes (cible 3.1)", v:false},
+    {l:"C", t:"L'accès universel aux soins de santé sexuelle et reproductive (cible 3.7)", v:false},
+    {l:"D", t:"La réduction de 50% des décès par accidents de la route (cible 3.6)", v:false},
+    {l:"E", t:"La lutte contre le SIDA, la tuberculose, le paludisme et les hépatites (cible 3.3)", v:false},
+  ],
+  corr:"<span class='key'>A uniquement.</span> Correspondance cibles ODD 3 : 3.1 = mortalité maternelle &lt;70/100 000 · 3.2 = éliminer décès évitables &lt;5 ans · 3.3 = SIDA/TB/palu · <strong>3.4 = ↓1/3 MNT</strong> · 3.6 = accidents route ↓50% · 3.7 = santé sexuelle reproductive · 3.8 = couverture universelle."
+},
+{
+  n:31, tags:['piege','chiffre'],
+  q:"Concernant la stratégie 'One Health' (Une Seule Santé) :",
+  opts:[
+    {l:"A", t:"60% des maladies infectieuses émergentes sont d'origine animale", v:true},
+    {l:"B", t:"Elle concerne uniquement la médecine vétérinaire", v:false},
+    {l:"C", t:"Elle reconnaît l'interconnexion santé humaine + animale + environnementale", v:true},
+    {l:"D", t:"Elle permet d'économiser environ 37 milliards USD/an selon l'OMS", v:true},
+    {l:"E", t:"Le coût de prévention représente moins de 10% des pertes potentielles", v:true},
+  ],
+  corr:"<span class='key'>A, C, D et E sont vraies.</span> <span class='piege'>PIÈGE B</span> : One Health ≠ médecine vétérinaire seule → approche SYSTÉMIQUE (humain + animal + environnement). 37 milliards USD/an d'économies potentielles. Coût prévention &lt; 10% des pertes. Ces chiffres tombent à l'ECN."
+},
+{
+  n:32, tags:['ecn'],
+  q:"Les 6 axes stratégiques mondiaux de la stratégie One Health 2022-2026 incluent :",
+  opts:[
+    {l:"A", t:"Le renforcement des systèmes de gouvernance collaborative", v:true},
+    {l:"B", t:"La lutte contre la résistance aux antimicrobiens (RAM = 'pandémie silencieuse')", v:true},
+    {l:"C", t:"L'élimination des maladies zoonotiques épidémiques", v:false},
+    {l:"D", t:"La sécurité sanitaire des aliments tout au long de la chaîne", v:true},
+    {l:"E", t:"L'intégration du changement climatique dans les politiques de santé", v:true},
+  ],
+  corr:"<span class='key'>A, B, D et E sont vraies.</span> <span class='piege'>Piège C</span> : l'objectif est la RÉDUCTION (↓ risques) et non l'ÉLIMINATION des maladies zoonotiques (pas réaliste à court terme). Les 6 axes : ① systèmes ② zoonoses ③ maladies endémiques/tropicales ④ sécurité alimentaire ⑤ RAM ⑥ intégration environnementale."
+},
+{
+  n:33, tags:['piege'],
+  q:"La RAM (Résistance aux Antimicrobiens) dans le contexte de One Health est qualifiée de :",
+  opts:[
+    {l:"A", t:"Pandémie silencieuse", v:true},
+    {l:"B", t:"Urgence sanitaire internationale", v:false},
+    {l:"C", t:"Elle concerne l'humain, l'animal ET l'environnement", v:true},
+    {l:"D", t:"La gestion de la RAM nécessite des plans nationaux unifiés et une surveillance intégrée", v:true},
+    {l:"E", t:"La RAM est exclusivement liée aux prescriptions médicales en médecine humaine", v:false},
+  ],
+  corr:"<span class='key'>A, C et D sont vraies.</span> RAM = <span class='key'>pandémie silencieuse</span> (pas 'urgence sanitaire internationale' - terme réservé aux maladies à déclaration obligatoire OMS). Elle concerne les 3 secteurs One Health. <span class='piege'>Piège E</span> : la RAM est aussi liée aux antibiotiques de croissance (animaux) et aux rejets dans l'environnement."
+},
+{
+  n:34, tags:['ecn'],
+  q:"En Tunisie, la mise en œuvre de One Health concerne :",
+  opts:[
+    {l:"A", t:"La surveillance des maladies transmissibles animal-humain", v:true},
+    {l:"B", t:"La réforme réglementaire en sécurité alimentaire", v:true},
+    {l:"C", t:"Une gouvernance impliquant médecins, vétérinaires, biologistes et ingénieurs env.", v:true},
+    {l:"D", t:"Une collaboration uniquement avec les pays du Maghreb", v:false},
+    {l:"E", t:"L'impact du réchauffement climatique sur les écosystèmes", v:true},
+  ],
+  corr:"<span class='key'>A, B, C et E sont vraies.</span> La One Health en Tunisie (IPT) implique : médecins + vétérinaires + biologistes + ingénieurs en environnement (gouvernance multisectorielle). <span class='piege'>Piège D</span> : One Health est une stratégie mondiale, pas limitée au Maghreb."
+},
+{
+  n:35, tags:['chiffre','piege'],
+  q:"Parmi les avantages économiques de la stratégie One Health :",
+  opts:[
+    {l:"A", t:"37 milliards USD économisés par an selon l'OMS", v:true},
+    {l:"B", t:"Le coût de la prévention représente moins de 10% des pertes potentielles", v:true},
+    {l:"C", t:"Elle évite le dédoublement des efforts entre secteurs", v:true},
+    {l:"D", t:"Elle est plus coûteuse mais plus efficace que les approches sectorielles", v:false},
+    {l:"E", t:"Elle rend les systèmes de santé plus résilients", v:true},
+  ],
+  corr:"<span class='key'>A, B, C et E sont vraies.</span> <span class='piege'>Piège D</span> : One Health est plus EFFICACE et plus ÉCONOMIQUE (pas plus coûteuse) que les approches sectorielles. Elle évite le dédoublement des efforts. 37 milliards/an d'économies = chiffre clé ECN."
+},
+{
+  n:36, tags:['piege'],
+  q:"La réponse One Health à une pandémie (ex: COVID-19) comprend :",
+  opts:[
+    {l:"A", t:"La surveillance et le contrôle des réservoirs animaux", v:true},
+    {l:"B", t:"La préservation des habitats naturels pour réduire les contacts humain-animal", v:true},
+    {l:"C", t:"La déclaration de PHEIC (urgence de santé publique de portée internationale)", v:true},
+    {l:"D", t:"La réponse concerne uniquement le secteur humain", v:false},
+    {l:"E", t:"Le partage des données avec l'OMS et la coopération internationale", v:true},
+  ],
+  corr:"<span class='key'>A, B, C et E sont vraies.</span> <span class='piege'>Piège D</span> : c'est précisément le contraire ! One Health = réponse conjointe des 3 secteurs (humain + animal + environnement). La réponse exclusivement humaine est l'ancienne approche insuffisante."
+},
+
+// ── BLOC 5 : ETP & ACTIVITÉ PHYSIQUE (Q37-44) ──
+{
+  n:37, tags:['piege','ecn'],
+  q:"L'Education Thérapeutique du Patient (ETP) est :",
+  opts:[
+    {l:"A", t:"Une partie intégrante et permanente de la prise en charge", v:true},
+    {l:"B", t:"Une consultation médicale supplémentaire", v:false},
+    {l:"C", t:"Une approche centrée sur la PERSONNE (non sur la maladie)", v:true},
+    {l:"D", t:"Equivalent à la simple information médicale", v:false},
+    {l:"E", t:"Elle vise à rendre le patient autonome dans la gestion de sa maladie", v:true},
+  ],
+  corr:"<span class='key'>A, C et E sont vraies.</span> <span class='piege'>PIÈGES B et D</span> : ETP ≠ consultation médicale supplémentaire + ETP ≠ simple information médicale. ETP = acquisition de compétences + accompagnement personnalisé + rendre le patient AUTONOME. Approche centrée sur la PERSONNE, pas sur la maladie."
+},
+{
+  n:38, tags:['piege'],
+  q:"Concernant le diagnostic éducatif (1ère étape ETP) :",
+  opts:[
+    {l:"A", t:"Il est différent du diagnostic médical", v:true},
+    {l:"B", t:"Il explore 6 dimensions dont la dimension cognitive (ce qu'il sait)", v:true},
+    {l:"C", t:"Il inclut la dimension motivationnelle (ce qui le motive, ses projets)", v:true},
+    {l:"D", t:"Il se réalise par un entretien directif avec questions fermées", v:false},
+    {l:"E", t:"Il aboutit à un programme personnalisé adapté aux besoins du patient", v:true},
+  ],
+  corr:"<span class='key'>A, B, C et E sont vraies.</span> <span class='piege'>Piège D</span> : entretien SEMI-directif avec QUESTIONS OUVERTES (pas directif/fermé). Les 6 dimensions : cognitive (ce qu'il sait), psychologique (ce qu'il croit), émotionnelle (ce qu'il ressent), socio-culturelle (qui il est), motivationnelle (ce qui le motive), expérientielle (ce qu'il fait)."
+},
+{
+  n:39, tags:['piege'],
+  q:"La vignette clinique de Mr Salah (72 ans, Imam, CMD, arrêt Lasilix) illustre :",
+  opts:[
+    {l:"A", t:"Une inobservance liée à une dimension culturelle et religieuse", v:true},
+    {l:"B", t:"La nécessité d'adapter les horaires de prise du médicament", v:true},
+    {l:"C", t:"Qu'un même diagnostic médical peut donner des diagnostics éducatifs différents", v:true},
+    {l:"D", t:"Qu'il faut menacer le patient d'arrêt de suivi pour le responsabiliser", v:false},
+    {l:"E", t:"Une inobservance liée à un problème économique", v:false},
+  ],
+  corr:"<span class='key'>A, B et C sont vraies.</span> Mr Salah arrête son diurétique car il a peur d'uriner pendant ses prières (dimension CULTURELLE/RELIGIEUSE). Mr Omar = dépression/divorce (PSYCHOLOGIQUE). Mr Ali = pas les moyens financiers (SOCIO-ÉCONOMIQUE). <span class='piege'>Piège D</span> : menacer = interdit en ETP. <span class='piege'>Piège E</span> : économique = Mr Ali, pas Mr Salah."
+},
+{
+  n:40, tags:['chiffre','piege'],
+  q:"Concernant l'activité physique et la mortalité :",
+  opts:[
+    {l:"A", t:"L'inactivité physique cause plus de décès que le tabac par an", v:true},
+    {l:"B", t:"L'inactivité physique cause 5,3M de décès/an contre 5,1M pour le tabac", v:true},
+    {l:"C", t:"L'inactivité physique est la 1ère cause de mortalité évitable selon l'OMS", v:true},
+    {l:"D", t:"+1 MET de capacité aérobie → −12% de mortalité globale (Myers 2002)", v:true},
+    {l:"E", t:"En Tunisie, plus d'1 Tunisien sur 2 pratique une activité physique régulière", v:false},
+  ],
+  corr:"<span class='key'>A, B, C et D sont vraies.</span> <span class='piege'>Piège E</span> : en Tunisie, seulement <strong>17,2% pratiquent une AP</strong> (82,8% non-pratiquants = &lt;1/5). +1 MET → −12% mortalité (Myers 2002) = chiffre ECN clé. Inactivité = 5,3M vs Tabac = 5,1M décès/an."
+},
+{
+  n:41, tags:['piege'],
+  q:"L'ordonnance de prescription d'activité physique doit comporter OBLIGATOIREMENT :",
+  opts:[
+    {l:"A", t:"La nature de l'activité (ex: marche)", v:true},
+    {l:"B", t:"L'intensité (ex: marche rapide, FC cible)", v:true},
+    {l:"C", t:"Le nom du kinésithérapeute prescripteur", v:false},
+    {l:"D", t:"La durée de la séance (ex: 30 min)", v:true},
+    {l:"E", t:"La fréquence (ex: tous les jours) et le contexte (seul ou en groupe)", v:true},
+  ],
+  corr:"<span class='key'>A, B, D et E sont vraies.</span> Les <strong>5 rubriques obligatoires</strong> de l'ordonnance AP : ① nature ② intensité ③ durée ④ fréquence ⑤ contexte. <span class='piege'>Piège C</span> : c'est le MÉDECIN TRAITANT qui prescrit l'AP (loi française 2016, art.144), pas obligatoirement un kinésithérapeute."
+},
+{
+  n:42, tags:['piege','ecn'],
+  q:"Selon les recommandations OMS pour l'adulte, l'option 1 d'activité physique est :",
+  opts:[
+    {l:"A", t:"30 min d'aérobie d'intensité modérée, 5 fois/semaine", v:true},
+    {l:"B", t:"20 min d'aérobie d'intensité élevée, 3 fois/semaine (option 2)", v:false},
+    {l:"C", t:"Les activités de la vie quotidienne (AVQ) de moins de 10 min sont comptabilisées", v:false},
+    {l:"D", t:"Le renforcement musculaire doit se faire ≥ 2 jours/semaine non consécutifs", v:true},
+    {l:"E", t:"Chez le senior &gt;55 ans, souplesse et équilibre s'ajoutent aux recommandations", v:true},
+  ],
+  corr:"<span class='key'>A, D et E sont vraies.</span> <span class='piege'>Piège B</span> : 20 min/3fois = option 2 (intensité élevée), pas l'option 1. <span class='piege'>PIÈGE C CLASSIQUE</span> : les AVQ &lt;10 min ne sont PAS comptabilisées dans les recommandations OMS. Seniors : ajouter souplesse + équilibre."
+},
+{
+  n:43, tags:['piege'],
+  q:"La sédentarité et l'inactivité physique sont :",
+  opts:[
+    {l:"A", t:"Deux termes synonymes", v:false},
+    {l:"B", t:"La sédentarité = temps assis/couché entre lever et coucher (dépense = 1 MET)", v:true},
+    {l:"C", t:"L'inactivité physique = niveau insuffisant d'AP (au-delà du simple assis)", v:true},
+    {l:"D", t:"Une personne peut être physiquement inactive sans être sédentaire", v:true},
+    {l:"E", t:"La sédentarité est définie par une dépense énergétique de base (1 MET)", v:true},
+  ],
+  corr:"<span class='key'>B, C, D et E sont vraies.</span> <span class='piege'>Piège A</span> : sédentarité ≠ inactivité physique. Sédentarité = assis/couché hors sommeil = 1 MET. Inactivité = niveau d'AP insuffisant (peut inclure la marche lente). Une personne peut marcher un peu (pas inactive) mais passer 10h/j assis (sédentaire)."
+},
+{
+  n:44, tags:['ecn'],
+  q:"La réadaptation cardiovasculaire Phase II (post-infarctus) :",
+  opts:[
+    {l:"A", t:"Se déroule entre 2 et 8 semaines après l'événement", v:true},
+    {l:"B", t:"Recommande 20 séances après un infarctus du myocarde", v:true},
+    {l:"C", t:"L'intensité est le paramètre déterminant de l'efficacité", v:true},
+    {l:"D", t:"Un sous-décalage ST &gt;3mm impose l'arrêt du réentraînement", v:true},
+    {l:"E", t:"La FC seule est suffisante pour monitorer l'intensité sous bêta-bloquants", v:false},
+  ],
+  corr:"<span class='key'>A, B, C et D sont vraies.</span> <span class='piege'>Piège E</span> : sous bêta-bloquants (bradycardisants), la FC seule n'a AUCUNE VALEUR pour monitorer l'intensité. Arrêt si : ST &gt;3mm ou trouble du rythme. Phase II = 2-8 semaines, 20 séances recommandées post-IDM, intensité = paramètre déterminant."
+},
+
+// ── BLOC 6 : SANTÉ MENTALE, CONDUITES À RISQUE, OBÉSITÉ (Q45-50) ──
+{
+  n:45, tags:['chiffre','piege'],
+  q:"Concernant le suicide dans le monde :",
+  opts:[
+    {l:"A", t:"Le suicide est la 2ème cause de décès chez les 15-29 ans", v:true},
+    {l:"B", t:"Une tentative de suicide (TS) se produit toutes les 3 secondes", v:true},
+    {l:"C", t:"Un suicide se produit toutes les 40 minutes dans le monde", v:false},
+    {l:"D", t:"Les femmes font plus de TS mais les hommes meurent plus du suicide", v:true},
+    {l:"E", t:"1 million de suicides par an dans le monde", v:true},
+  ],
+  corr:"<span class='key'>A, B, D et E sont vraies.</span> <span class='piege'>PIÈGE C CLASSIQUE +++</span> : suicide = toutes les <strong>40 SECONDES</strong> (pas 40 minutes). TS = toutes les <strong>3 SECONDES</strong> (pas 30 secondes). Femmes : +de TS. Hommes : meurent +du suicide. Ces inversions sont fréquemment piégées à l'ECN."
+},
+{
+  n:46, tags:['piege'],
+  q:"Concernant la santé mentale selon l'OMS 2013 :",
+  opts:[
+    {l:"A", t:"On peut avoir un trouble mental ET un bien-être émotionnel", v:true},
+    {l:"B", t:"L'absence de trouble mental garantit un bon état de bien-être", v:false},
+    {l:"C", t:"La SM est un fondement du bien-être individuel et communautaire", v:true},
+    {l:"D", t:"La SM est un continuum, pas une entité binaire", v:true},
+    {l:"E", t:"Les 3 dimensions sont : troubles mentaux, détresse psychologique, SM positive", v:true},
+  ],
+  corr:"<span class='key'>A, C, D et E sont vraies.</span> <span class='piege'>PIÈGE B</span> : absence de trouble mental ≠ garantie de bien-être. C'est l'inverse : on PEUT avoir un trouble mental ET un bien-être émotionnel. Les deux dimensions sont INDÉPENDANTES. SM = continuum avec 3 dimensions."
+},
+{
+  n:47, tags:['piege','ecn'],
+  q:"Dans les compétences psychosociales (OMS), laquelle est MODIFIABLE :",
+  opts:[
+    {l:"A", t:"La personnalité (Big Five, Neuroticisme)", v:false},
+    {l:"B", t:"L'estime de soi", v:true},
+    {l:"C", t:"La gestion émotionnelle et du stress", v:true},
+    {l:"D", t:"La prise de décision et résolution de problèmes", v:true},
+    {l:"E", t:"La génétique sous-tendant les facteurs biologiques", v:false},
+  ],
+  corr:"<span class='key'>B, C et D sont vraies.</span> <span class='piege'>PIÈGE A</span> : la personnalité (Big Five) est peu modifiable. <span class='key'>Les compétences psychosociales sont malléables tout au long de la vie</span> et peuvent être entraînées par des programmes. <span class='piege'>Piège E</span> : la génétique = facteur fixe. C'est la distinction fondamentale du cours."
+},
+{
+  n:48, tags:['chiffre','piege'],
+  q:"Selon les données MEDSPAD en Tunisie (2013-2021), la substance dont la prévalence a le plus augmenté est :",
+  opts:[
+    {l:"A", t:"Le tabac (22,6% → 30,7%)", v:false},
+    {l:"B", t:"L'alcool (5,8% → 8,0%)", v:false},
+    {l:"C", t:"Le cannabis (1,5% → 7,9%, ×2,6)", v:false},
+    {l:"D", t:"Les anxiolytiques sans prescription (2,1% → 8,4%, ×2,8 = plus forte augmentation relative)", v:true},
+    {l:"E", t:"L'ecstasy (0,2% → 1,1%, ×7 entre 2013-2017 puis régression)", v:false},
+  ],
+  corr:"<span class='key'>D uniquement.</span> <span class='piege'>PIÈGE classique</span> : le cannabis ×2,6 (très cité) mais les ANXIOLYTIQUES ×2,8 ont la <strong>plus forte augmentation relative</strong> sur 2013-2021. Le tabac a la plus forte prévalence absolue (30,7%). L'ecstasy ×7 mais seulement entre 2013-2017 puis régression."
+},
+{
+  n:49, tags:['ecn'],
+  q:"La SNPLO (Stratégie Nationale de Lutte contre l'Obésité) en Tunisie comporte :",
+  opts:[
+    {l:"A", t:"4 axes stratégiques identifiés par des couleurs", v:true},
+    {l:"B", t:"Axe vert : promouvoir une alimentation favorable à la santé", v:true},
+    {l:"C", t:"Axe rouge : surveillance, évaluation et recherche", v:true},
+    {l:"D", t:"Axe bleu : communication et éducation à la santé", v:true},
+    {l:"E", t:"Axe jaune : renforcement du système de soins curatif", v:false},
+  ],
+  corr:"<span class='key'>A, B, C et D sont vraies.</span> <span class='piege'>Piège E</span> : l'axe JAUNE concerne l'adhésion à l'ACTIVITÉ PHYSIQUE (pas le système curatif). Les 4 axes SNPLO : Vert = alimentation · Jaune = activité physique · Bleu = communication/éducation · Rouge = surveillance/évaluation/recherche."
+},
+{
+  n:50, tags:['piege','ecn'],
+  q:"Concernant le PNSM (Programme National de Santé Mentale) de Tunisie :",
+  opts:[
+    {l:"A", t:"Il a été créé en 1990", v:true},
+    {l:"B", t:"La sectorisation psychiatrique en 14 secteurs a été réalisée en 1999", v:true},
+    {l:"C", t:"Le comité national multisectoriel a été créé en 1990", v:false},
+    {l:"D", t:"Il comporte 6 axes stratégiques dont la décentralisation des soins", v:true},
+    {l:"E", t:"La formation des prestataires de première ligne est l'un de ses axes", v:true},
+  ],
+  corr:"<span class='key'>A, B, D et E sont vraies.</span> <span class='piege'>Piège C</span> : le comité national multisectoriel a été créé en <strong>1992</strong> (pas 1990). Le PNSM = 1990. Les 6 axes : ① comité national (1992) ② décentralisation soins ③ formation 1ère ligne ④ accès médicaments ⑤ système données ⑥ éducation pour la santé."
+},
+];
+
+// ── QROC (5) ──
+const QROC = [
+{
+  n:1, tags:['qroc'],
+  q:"Citez les 5 stratégies de la Charte d'Ottawa (1986) dans l'ordre.",
+  kw:["politique publique saine","milieux favorables","action communautaire","aptitudes individuelles","réorientation services santé"],
+  corr:"① Élaboration de politiques publiques saines ② Création de milieux favorables ③ Renforcement de l'action communautaire ④ Acquisition d'aptitudes individuelles (EPLS) ⑤ Réorientation des services de santé. Mnémotechnique : <strong>P M A A R</strong>"
+},
+{
+  n:2, tags:['qroc'],
+  q:"Citez les 4 déterminants de la santé du modèle de Lalonde et précisez lequel est NON modifiable.",
+  kw:["biologie humaine","environnement","habitudes de vie","organisation des soins","non modifiable","biologie"],
+  corr:"① Biologie humaine (<strong>NON modifiable +++</strong>) ② Environnement (partiellement modifiable) ③ Habitudes de vie (modifiable +++) ④ Organisation des soins (modifiable - politique). Ordre d'impact décroissant : habitudes de vie > environnement > biologie humaine > organisation des soins."
+},
+{
+  n:3, tags:['qroc'],
+  q:"Définissez la stratégie 'One Health' et citez ses 3 secteurs d'interconnexion.",
+  kw:["one health","collaborative","multisectorielle","santé humaine","santé animale","santé environnementale"],
+  corr:"One Health = stratégie <strong>collaborative et multisectorielle</strong> qui reconnaît l'interconnexion et l'interdépendance de : ① Santé HUMAINE ② Santé ANIMALE (domestiques et sauvages) ③ Santé ENVIRONNEMENTALE (écosystèmes). Chiffres clés : 60% maladies émergentes d'origine animale · 37 milliards USD/an d'économies."
+},
+{
+  n:4, tags:['qroc'],
+  q:"Citez les 4 étapes du processus ETP (Éducation Thérapeutique du Patient).",
+  kw:["diagnostic éducatif","programme personnalisé","séances","évaluation"],
+  corr:"① Diagnostic éducatif (6 dimensions) ② Définir le programme personnalisé + priorités d'apprentissage ③ Planifier et mettre en œuvre des séances (individuelles ou collectives) ④ Évaluer les compétences acquises + déroulement du programme. Processus <strong>continu et permanent</strong>."
+},
+{
+  n:5, tags:['qroc'],
+  q:"Citez les 6 axes stratégiques du PNSM (Programme National de Santé Mentale) de Tunisie.",
+  kw:["comité national","décentralisation","formation","médicaments","données","éducation"],
+  corr:"① Comité national multisectoriel (créé 1992) ② Décentralisation des soins de SM ③ Formation des prestataires de 1ère ligne ④ Amélioration de l'accès aux médicaments ⑤ Système de recueil de données national ⑥ Éducation pour la santé. Créé en <strong>1990</strong> · Sectorisation <strong>1999</strong> (14 secteurs)."
+},
+];
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+let currentMode = 'entrainement';
+let answers = {}; // {qi: Set of chosen indices}
+let revealed = {}; // {qi: bool}
+let qrocAnswers = {}; // {qi: string}
+let qrocRevealed = {}; // {qi: bool}
+let score = {correct:0, wrong:0, qroc:0};
+let currentTab = 'qcm';
+let timerInterval = null;
+let timeLeft = 600;
+
+// ═══════════════════════════════════════════════════════════════
+// LANDING
+// ═══════════════════════════════════════════════════════════════
+function selectMode(m) {
+  currentMode = m;
+  document.getElementById('modeEntrainement').classList.toggle('selected', m === 'entrainement');
+  document.getElementById('modeExamen').classList.toggle('selected', m === 'examen');
+}
+
+function startApp() {
+  answers = {}; revealed = {}; qrocAnswers = {}; qrocRevealed = {};
+  score = {correct:0, wrong:0, qroc:0};
+  document.getElementById('landingView').style.display = 'none';
+  document.getElementById('quizView').style.display = 'block';
+  renderQCM();
+  renderQROC();
+  updateProgress();
+  updateHdrScore();
+  if (currentMode === 'examen') {
+    startTimer();
+    document.getElementById('timerBox').style.display = 'block';
+    document.getElementById('btnSubmitAll').style.display = 'inline-flex';
+  } else {
+    document.getElementById('timerBox').style.display = 'none';
+    document.getElementById('btnSubmitAll').style.display = 'none';
+    document.getElementById('btnShowAll').style.display = 'inline-flex';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════════════════════════════
+function startTimer() {
+  timeLeft = 600;
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = String(Math.floor(timeLeft/60)).padStart(2,'0');
+    const s = String(timeLeft%60).padStart(2,'0');
+    document.getElementById('timerVal').textContent = m+':'+s;
+    const box = document.getElementById('timerBox');
+    if (timeLeft <= 60) box.classList.add('danger');
+    if (timeLeft <= 0) { clearInterval(timerInterval); submitAll(); }
+  }, 1000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER QCM
+// ═══════════════════════════════════════════════════════════════
+function renderQCM() {
+  const c = document.getElementById('qcmContainer');
+  c.innerHTML = '';
+  QCM.forEach((q, qi) => {
+    if (!answers[qi]) answers[qi] = new Set();
+    c.appendChild(buildQCard(q, qi));
+  });
+}
+
+function buildQCard(q, qi) {
+  const div = document.createElement('div');
+  div.className = 'q-card';
+  div.id = `qcard-${qi}`;
+
+  const tags = q.tags.map(t => {
+    if (t==='piege') return `<span class="tag tag-piege">⚠ PIÈGE ECN</span>`;
+    if (t==='ecn') return `<span class="tag tag-ecn">★ ECN +++</span>`;
+    if (t==='chiffre') return `<span class="tag tag-chiffre">🔢 Chiffre clé</span>`;
+    return '';
+  }).join('');
+
+  div.innerHTML = `
+    <div class="q-meta">
+      <span class="q-num">QCM N°${q.n}</span>
+      ${tags}
+    </div>
+    <div class="q-text">${q.q}</div>
+    <div class="opts" id="opts-${qi}">
+      ${q.opts.map((o, oi) => `
+        <div class="opt" id="opt-${qi}-${oi}" onclick="toggleOpt(${qi},${oi})">
+          <div class="opt-check" id="chk-${qi}-${oi}"></div>
+          <div><strong style="color:var(--muted);margin-right:6px">${o.l}.</strong> ${o.t}</div>
+        </div>`).join('')}
+    </div>
+    <div class="q-actions">
+      ${currentMode === 'entrainement' ? `<button class="btn btn-primary" style="padding:9px 18px;font-size:0.85rem" onclick="revealQ(${qi})">Valider ma réponse</button>` : ''}
+    </div>
+    <div class="correction" id="corr-${qi}">
+      <div class="corr-header" id="corr-hdr-${qi}"></div>
+      ${q.corr}
+    </div>
+  `;
+  return div;
+}
+
+function toggleOpt(qi, oi) {
+  if (revealed[qi]) return;
+  const s = answers[qi];
+  if (s.has(oi)) s.delete(oi); else s.add(oi);
+  // Update UI
+  QCM[qi].opts.forEach((_, i) => {
+    const el = document.getElementById(`opt-${qi}-${i}`);
+    const chk = document.getElementById(`chk-${qi}-${i}`);
+    if (s.has(i)) {
+      el.classList.add('checked');
+      chk.textContent = '✓';
+    } else {
+      el.classList.remove('checked');
+      chk.textContent = '';
+    }
+  });
+}
+
+function revealQ(qi) {
+  if (revealed[qi]) return;
+  revealed[qi] = true;
+  const q = QCM[qi];
+  const chosen = answers[qi];
+  let correct = true;
+
+  q.opts.forEach((o, oi) => {
+    const el = document.getElementById(`opt-${qi}-${oi}`);
+    el.classList.add('disabled');
+    el.onclick = null;
+    if (o.v && chosen.has(oi)) { el.classList.add('rev-correct'); document.getElementById(`chk-${qi}-${oi}`).textContent = '✓'; }
+    else if (!o.v && chosen.has(oi)) { el.classList.add('rev-wrong'); document.getElementById(`chk-${qi}-${oi}`).textContent = '✗'; correct = false; }
+    else if (o.v && !chosen.has(oi)) { el.classList.add('rev-missed'); document.getElementById(`chk-${qi}-${oi}`).textContent = '!'; correct = false; }
+    else { el.classList.add('rev-neutral'); }
+  });
+
+  // Check if any wrong selection
+  let hasWrong = [...chosen].some(oi => !q.opts[oi].v);
+  let hasMissed = q.opts.some((o, oi) => o.v && !chosen.has(oi));
+  const isCorrect = !hasWrong && !hasMissed;
+
+  const card = document.getElementById(`qcard-${qi}`);
+  const corrEl = document.getElementById(`corr-${qi}`);
+  const hdrEl = document.getElementById(`corr-hdr-${qi}`);
+
+  if (isCorrect) {
+    card.classList.add('all-correct');
+    corrEl.className = 'correction show corr-correct';
+    hdrEl.textContent = '✓ Bonne réponse — Score +1';
+    score.correct++;
+  } else if (chosen.size === 0) {
+    card.classList.add('has-error');
+    corrEl.className = 'correction show corr-wrong';
+    hdrEl.textContent = '⊘ Aucune sélection — Score 0';
+  } else {
+    card.classList.add('has-error');
+    corrEl.className = 'correction show corr-wrong';
+    hdrEl.textContent = '✗ Réponse incorrecte — Score −1';
+    score.wrong++;
+  }
+
+  updateHdrScore();
+  updateProgress();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER QROC
+// ═══════════════════════════════════════════════════════════════
+function renderQROC() {
+  const c = document.getElementById('qrocContainer');
+  c.innerHTML = '';
+  QROC.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'q-card';
+    div.id = `qrcard-${qi}`;
+    div.innerHTML = `
+      <div class="q-meta">
+        <span class="q-num">QROC N°${q.n}</span>
+        <span class="tag tag-qroc">📝 QROC</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="qroc-area">
+        <textarea class="qroc-input" id="qroc-inp-${qi}" placeholder="Rédigez votre réponse ici..." oninput="onQrocInput(${qi})"></textarea>
+      </div>
+      <div class="q-actions">
+        ${currentMode === 'entrainement' ? `<button class="btn btn-green" style="padding:9px 18px;font-size:0.85rem" onclick="revealQROC(${qi})">Vérifier ma réponse</button>` : ''}
+      </div>
+      <div class="correction" id="qrcorr-${qi}">
+        <div class="corr-header" id="qrcorr-hdr-${qi}"></div>
+        <strong>Réponse attendue :</strong><br>${q.corr}
+        <div id="kw-area-${qi}" class="keywords" style="margin-top:12px"></div>
+      </div>
+    `;
+    c.appendChild(div);
+  });
+}
+
+function onQrocInput(qi) {
+  qrocAnswers[qi] = document.getElementById(`qroc-inp-${qi}`).value;
+}
+
+function revealQROC(qi) {
+  if (qrocRevealed[qi]) return;
+  qrocRevealed[qi] = true;
+  const q = QROC[qi];
+  const inp = qrocAnswers[qi] || '';
+  const lower = inp.toLowerCase();
+  const corrEl = document.getElementById(`qrcorr-${qi}`);
+  const hdrEl = document.getElementById(`qrcorr-hdr-${qi}`);
+  const kwArea = document.getElementById(`kw-area-${qi}`);
+  document.getElementById(`qroc-inp-${qi}`).classList.add('disabled');
+
+  let found = 0;
+  q.kw.forEach(k => {
+    const el = document.createElement('span');
+    const hit = lower.includes(k.toLowerCase());
+    if (hit) found++;
+    el.className = `kw ${hit ? 'kw-found' : 'kw-missing'}`;
+    el.textContent = `${hit?'✓':'✗'} ${k}`;
+    kwArea.appendChild(el);
+  });
+
+  const pct = Math.round(found/q.kw.length*100);
+  let cls = pct >= 70 ? 'corr-correct' : pct >= 40 ? 'corr-partial' : 'corr-wrong';
+  corrEl.className = `correction show ${cls}`;
+  hdrEl.textContent = `${pct >= 70?'✓':pct>=40?'◑':'✗'} ${found}/${q.kw.length} mots-clés trouvés (${pct}%)`;
+  if (pct >= 70) score.qroc++;
+  updateHdrScore();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SUBMIT ALL (Examen mode)
+// ═══════════════════════════════════════════════════════════════
+function submitAll() {
+  if (timerInterval) clearInterval(timerInterval);
+  // Reveal all QCM
+  QCM.forEach((_, qi) => { if (!revealed[qi]) revealQ(qi); });
+  // Reveal all QROC
+  QROC.forEach((_, qi) => { if (!qrocRevealed[qi]) revealQROC(qi); });
+  document.getElementById('btnSubmitAll').style.display = 'none';
+  showResult();
+}
+
+function revealAll() {
+  QCM.forEach((_, qi) => { if (!revealed[qi]) revealQ(qi); });
+  QROC.forEach((_, qi) => { if (!qrocRevealed[qi]) revealQROC(qi); });
+  document.getElementById('btnShowAll').style.display = 'none';
+  showResult();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RESULT
+// ═══════════════════════════════════════════════════════════════
+function showResult() {
+  const panel = document.getElementById('resultPanel');
+  const ecnScore = score.correct - score.wrong;
+  const total = QCM.length + QROC.length;
+  const pct = Math.round((score.correct + score.qroc) / (QCM.length + QROC.length) * 100);
+
+  let grade, emoji;
+  if (pct >= 80) { grade = 'Excellent — Niveau Major 🏆'; emoji = '🏆'; }
+  else if (pct >= 65) { grade = 'Bien joué — Continue ainsi 💪'; emoji = '💪'; }
+  else if (pct >= 50) { grade = 'Moyen — Retravailler les pièges 📚'; emoji = '📚'; }
+  else { grade = 'Insuffisant — Relire le cours ⚠️'; emoji = '⚠️'; }
+
+  panel.className = 'result-panel show';
+  panel.innerHTML = `
+    <div class="result-grade">${emoji}</div>
+    <div class="result-score">Score ECN : ${ecnScore > 0 ? '+' : ''}${ecnScore}</div>
+    <div style="font-size:1rem;color:var(--gold);font-weight:700;margin-bottom:8px">${grade}</div>
+    <div class="result-detail">QCM : ${score.correct} bonnes / ${score.wrong} fausses sur ${QCM.length} · QROC : ${score.qroc}/${QROC.length}</div>
+    <div class="result-grid">
+      <div class="rg-cell"><div class="val val-green">${score.correct}</div><div class="lbl">Correctes</div></div>
+      <div class="rg-cell"><div class="val val-red">${score.wrong}</div><div class="lbl">Erreurs (−1)</div></div>
+      <div class="rg-cell"><div class="val val-yellow">${score.qroc}</div><div class="lbl">QROC réussis</div></div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="goHome()">↺ Recommencer</button>
+      <button class="btn btn-ghost" onclick="scrollToTop()">📋 Voir corrections</button>
+    </div>
+  `;
+  panel.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function scrollToTop() {
+  document.getElementById('qcmContainer').scrollIntoView({behavior:'smooth'});
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════════
+function updateProgress() {
+  const done = Object.keys(revealed).length + Object.keys(qrocRevealed).length;
+  const total = QCM.length + QROC.length;
+  document.getElementById('progressFill').style.width = (done/total*100) + '%';
+}
+
+function updateHdrScore() {
+  const ecn = score.correct - score.wrong;
+  document.getElementById('hdrScore').textContent = (ecn >= 0 ? '+' : '') + ecn + ' / ' + QCM.length;
+}
+
+function switchTab(t) {
+  currentTab = t;
+  document.getElementById('tabQCM').classList.toggle('active', t==='qcm');
+  document.getElementById('tabQROC').classList.toggle('active', t==='qroc');
+  document.getElementById('qcmContainer').style.display = t==='qcm' ? 'block' : 'none';
+  document.getElementById('qrocContainer').style.display = t==='qroc' ? 'block' : 'none';
+}
+
+function goHome() {
+  if (timerInterval) clearInterval(timerInterval);
+  document.getElementById('quizView').style.display = 'none';
+  document.getElementById('landingView').style.display = 'block';
+  document.getElementById('resultPanel').className = 'result-panel';
+  document.getElementById('timerBox').classList.remove('danger');
+}
+</script>
+</body>
+</html>
